@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Day 48 Review</title><style>body{font:16px/1.7 system-ui;max-width:900px;margin:32px auto;padding:0 20px}pre{white-space:pre-wrap;background:#eef2f7;padding:14px}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px}</style><h1>Day 48｜PostgreSQL 完整解答／改善方案／補強練習</h1><p>2026-11-30｜94/100｜實作通過</p><h2>Q1 架構（11/15）</h2><p>原始題目：Database、Schema、Table 三者有什麼差異？未來導入 JDBC 時，哪些既有 Java 類別可以保留？哪些設定需要新增？</p><pre>Database 資料庫
+Schema 資料結構定義
+Table 資料表
+Database 比較像是銀行，Schema 銀行有哪些業務，Table 每個業務會用資料。
+InMemory都替換成透過JDBC介接取得PostgreSQL資料，實現持久化資料。</pre><table><tr><th>原答案</th><th>標準與差異</th></tr><tr><td>Schema 資料結構定義</td><td>資料庫內命名空間，組織 table/view/function，可管理權限</td></tr><tr><td>InMemory 替換</td><td>契約不變時保留 Controller、Service、Repository interface；InMemory 可保留供測試，新增 PostgreSQL 實作、JDBC starter/driver、DataSource、Bean 選擇及整合測試</td></tr></table><p>扣4分：Schema 定義與替換影響範圍不完整。</p><h2>Q2 Debug（8/10）</h2><p>原始題目：PostgreSQL 無法連線與 SQL 查無資料，應該如何區分及排查？請提供實際 SQL 查詢與重新連線後的觀察結果。</p><pre>錯誤訊息會不一樣
+無法連線 : 在登入時候或是取直時候就會出現錯誤，Connection refused 或 Server closed the connection unexpectedly
+查無資料 : 結果會顯示空白</pre><p>標準：連線故障是例外，查無資料是成功執行但 0 rows；未來分別適當映射 503 與 404。檢查 service、host/port、認證、database、schema。扣2分：未完整描述排查順序；實際查詢及重連已補件。</p><h2>Q3（5/5）</h2><p>PostgreSQL 資料表的 PRIMARY KEY 主要用途是什麼？ A 自動加密資料；B 唯一識別每筆資料，且不可為 NULL；C 自動備份資料庫；D 自動建立 REST API。原答案 B，正確。</p><h2>Hands-on（70/70）</h2><p>原任務：建立 banking_ai、loans schema、查 L001/UNKNOWN、自主新增 L002、重連查詢、Maven 回歸及 Git 提交。</p><pre>CREATE TABLE IF NOT EXISTS loans (
+    id VARCHAR(20) PRIMARY KEY,
+    status VARCHAR(20) NOT NULL
+);
+INSERT INTO loans (id, status) VALUES ('L001', 'ACTIVE') ON CONFLICT (id) DO NOTHING;
+INSERT INTO loans (id, status) VALUES ('L002', 'CLOSED') ON CONFLICT (id) DO NOTHING;</pre><p><a href="https://github.com/Edan-Yeh/banking-ai-platform/blob/e0c73cd2103e0055aaea7f0bbb0e13c42ec3a60e/database/schema.sql">實際提交 SQL</a> 已核對。四張 pgAdmin 截圖：banking_ai、L001 ACTIVE、UNKNOWN 0 rows、L002 CLOSED、全表2 rows 71ms。使用者原始補件：是，已重新連線，兩筆資料仍然存在。重連依文字採認，非獨立連線追蹤。重複執行與 server restart 未驗證。Maven 使用者本機 2026-11-30 15:25:09 +08:00，11 tests，0 failures/errors/skipped，10.742s，BUILD SUCCESS；測試在 SQL commit 前，僅驗證既有 Java，未獨立執行。Git pathspec 錯誤後成功修正至 database/schema.sql，push 且 clean。</p><h2>NET：Next → Example → Try</h2><p>Next：熟悉 JDBC 前的連線排查。Example：</p><pre>Get-Service *postgres*
+Test-NetConnection localhost -Port 5432
+SELECT current_database(), current_schema(), pg_backend_pid();
+SELECT id, status FROM loans ORDER BY id;</pre><p>Try：比較重連前後 backend PID；確認資料仍存在。重複執行 schema.sql 後確認兩筆資料。理解驗證：哪些 Java 類別不需修改？為何 0 rows 不是連線故障？</p><p>P1：JDBC 替換影響與 Bean 選擇待複習；P1：連線排查順序待複習；P2：重複執行與 server restart 待驗證；Day47 breakpoint 變數觀察仍待補強。下一階段 JDBC/JdbcTemplate，尚未串接。</p><a href="../#ladder">返回學習天梯</a></html>
