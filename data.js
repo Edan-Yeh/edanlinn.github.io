@@ -1,5 +1,5 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-30",
   "completedDays": 47,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
@@ -7635,5 +7635,41 @@ window.CLOUD_SA_DATA = {
     "fullArchiveFrom": "Day 22",
     "rule": "保留每日完整原題、選項、使用者答案、正解、解析、實作、錯題；缺漏明示"
   },
-  "pendingLesson": null
+  "pendingLesson": {
+    "day": 48,
+    "date": "2026-11-30",
+    "topic": "Hands-on 07: PostgreSQL local database and SQL verification",
+    "status": "pending",
+    "handsOnStatus": "awaiting_evidence",
+    "archive": "docs/cloud-ai-day48-2026-11-30.html",
+    "questions": [
+      {
+        "id": "Q1",
+        "type": "architecture",
+        "question": "資料庫與 schema/table 的差異？未來 JDBC 替換時哪些 Java 類別保留、哪些設定新增？"
+      },
+      {
+        "id": "Q2",
+        "type": "debug",
+        "question": "連線拒絕與查無資料如何區分？提供實際 SQL 結果及重連驗證。"
+      },
+      {
+        "id": "Q3",
+        "type": "concept",
+        "question": "PRIMARY KEY 的作用？",
+        "options": [
+          "加密",
+          "唯一識別且不可 NULL",
+          "自動備份",
+          "自動建立 API"
+        ]
+      }
+    ],
+    "assessmentWeights": {
+      "codingDeployment": 70,
+      "architectureDecision": 15,
+      "debugTesting": 10,
+      "concept": 5
+    }
+  }
 };
