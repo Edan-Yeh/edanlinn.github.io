@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Day 48 PostgreSQL</title><h1>Day 48｜PostgreSQL 本機資料庫與 SQL 驗證</h1><p>2026-11-30｜待作答、待實作驗收。25 分鐘（安裝時間另計）。</p><p>回顧：Repository interface 保留，資料來源可替換；斷點觀察仍待補強。今日不改 Spring Bean，先建立真實資料庫。</p><h2>環境</h2><pre>java -version
+git status
+Get-Command psql -ErrorAction SilentlyContinue
+Get-Service *postgres*</pre><p>若未安裝，使用 https://www.postgresql.org/download/windows/ 的安裝程式，僅本機 5432，設定私人密碼，不提交密碼。使用 pgAdmin Query Tool 或 psql。公司政策不允許則改私人設備。</p><h2>示範與實作</h2><p>在 postgres 資料庫執行 CREATE DATABASE banking_ai; 再連線 banking_ai。於專案新增 database/schema.sql：</p><pre>CREATE TABLE IF NOT EXISTS loans (
+    id VARCHAR(20) PRIMARY KEY,
+    status VARCHAR(20) NOT NULL
+);
+INSERT INTO loans (id, status) VALUES ('L001', 'ACTIVE')
+ON CONFLICT (id) DO NOTHING;</pre><p>執行 schema，再親自新增 L002 合成資料。查詢 L001、UNKNOWN、L002，記錄結果。重新連線確認資料仍存在。提交 schema.sql（可包含 L002 合成 seed），不得提交憑證。</p><pre>SELECT id, status FROM loans WHERE id = 'L001';
+SELECT id, status FROM loans WHERE id = 'UNKNOWN';
+SELECT current_database();
+.\mvnw.cmd clean test
+git add database/schema.sql
+git commit -m "feat: add PostgreSQL loan schema"
+git push
+git rev-parse HEAD</pre><h2>作答</h2><p>Q1 架構 15%：資料庫與 schema/table 的差異？未來 JDBC 替換時哪些 Java 類別保留、哪些設定新增？</p><p>Q2 Debug 10%：連線拒絕與查無資料如何區分？提供實際 SQL 結果及重連驗證。</p><p>Q3 觀念 5%：PRIMARY KEY 的作用？A 加密 B 唯一識別且不可 NULL C 自動備份 D 自動建立 API。</p><p>實作 70%：資料庫、schema、合成資料、查詢與重連證據、既有回歸測試及 Git SHA。提交後批改。沒有證據不得通過。</p><a href="../#ladder">返回天梯</a></html>
