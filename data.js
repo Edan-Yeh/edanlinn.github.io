@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
   "updatedAt": "2026-11-30",
-  "completedDays": 47,
+  "completedDays": 48,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -189,6 +189,10 @@ window.CLOUD_SA_DATA = {
     },
     {
       "day": 47,
+      "score": 94
+    },
+    {
+      "day": 48,
       "score": 94
     }
   ],
@@ -7620,6 +7624,109 @@ window.CLOUD_SA_DATA = {
           "status": "reviewed"
         }
       ]
+    },
+    {
+      "day": 48,
+      "date": "2026-11-30",
+      "topic": "Hands-on 07: PostgreSQL local database and SQL verification",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day48-2026-11-30.html",
+      "questions": [
+        {
+          "id": "Q1",
+          "type": "architecture",
+          "question": "資料庫與 schema/table 的差異？未來 JDBC 替換時哪些 Java 類別保留、哪些設定新增？"
+        },
+        {
+          "id": "Q2",
+          "type": "debug",
+          "question": "連線拒絕與查無資料如何區分？提供實際 SQL 結果及重連驗證。"
+        },
+        {
+          "id": "Q3",
+          "type": "concept",
+          "question": "PRIMARY KEY 的作用？",
+          "options": [
+            "加密",
+            "唯一識別且不可 NULL",
+            "自動備份",
+            "自動建立 API"
+          ]
+        }
+      ],
+      "assessmentWeights": {
+        "codingDeployment": 70,
+        "architectureDecision": 15,
+        "debugTesting": 10,
+        "concept": 5
+      },
+      "gradedAt": "2026-11-30",
+      "score": 94,
+      "assessment": {
+        "codingDeployment": {
+          "earned": 70,
+          "max": 70
+        },
+        "architectureDecision": {
+          "earned": 11,
+          "max": 15
+        },
+        "debugTesting": {
+          "earned": 8,
+          "max": 10
+        },
+        "concept": {
+          "earned": 5,
+          "max": 5
+        }
+      },
+      "answers": {
+        "architecture": "Database 資料庫\nSchema 資料結構定義\nTable 資料表\nDatabase 比較像是銀行，Schema 銀行有哪些業務，Table 每個業務會用資料。\nInMemory都替換成透過JDBC介接取得PostgreSQL資料，實現持久化資料。",
+        "debug": "錯誤訊息會不一樣\n無法連線 : 在登入時候或是取直時候就會出現錯誤，Connection refused 或 Server closed the connection unexpectedly\n查無資料 : 結果會顯示空白",
+        "concept": "B",
+        "reconnect": "是，已重新連線，兩筆資料仍然存在",
+        "debugSupplement": ""
+      },
+      "corrections": {
+        "architecture": "Schema namespace; retain Controller/Service/interface; add JDBC driver, DataSource, Bean selection and integration tests",
+        "debug": "Check service, host/port, credentials, database, schema; distinguish exception from zero rows",
+        "concept": "Correct"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "e0c73cd2103e0055aaea7f0bbb0e13c42ec3a60e",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "User local log 2026-11-30 15:25:09 +08:00, 11 tests, zero failures/errors/skipped, BUILD SUCCESS, 10.742s; pre-SQL-commit Java regression only; SQL source verified at SHA; four pgAdmin screenshots show banking_ai, L001 ACTIVE, UNKNOWN zero rows, L002 CLOSED, full table two rows 71ms; reconnect user confirmed; no independent execution",
+        "tests": {
+          "application": 1,
+          "healthHttp": 2,
+          "health": 1,
+          "loanRepository": 2,
+          "loanHttp": 3,
+          "loanService": 2
+        }
+      },
+      "reviewUrl": "docs/cloud-ai-day48-review-2026-11-30.html",
+      "reviewPublishedAt": "2026-11-30",
+      "reviewStatus": "published",
+      "weaknesses": [
+        {
+          "topic": "JDBC replacement impact and bean selection",
+          "priority": "high",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Database connection troubleshooting sequence",
+          "priority": "high",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Repeated schema execution and server restart",
+          "priority": "medium",
+          "status": "not_verified"
+        }
+      ]
     }
   ],
   "cloudComparison": {
@@ -7635,41 +7742,5 @@ window.CLOUD_SA_DATA = {
     "fullArchiveFrom": "Day 22",
     "rule": "保留每日完整原題、選項、使用者答案、正解、解析、實作、錯題；缺漏明示"
   },
-  "pendingLesson": {
-    "day": 48,
-    "date": "2026-11-30",
-    "topic": "Hands-on 07: PostgreSQL local database and SQL verification",
-    "status": "pending",
-    "handsOnStatus": "awaiting_evidence",
-    "archive": "docs/cloud-ai-day48-2026-11-30.html",
-    "questions": [
-      {
-        "id": "Q1",
-        "type": "architecture",
-        "question": "資料庫與 schema/table 的差異？未來 JDBC 替換時哪些 Java 類別保留、哪些設定新增？"
-      },
-      {
-        "id": "Q2",
-        "type": "debug",
-        "question": "連線拒絕與查無資料如何區分？提供實際 SQL 結果及重連驗證。"
-      },
-      {
-        "id": "Q3",
-        "type": "concept",
-        "question": "PRIMARY KEY 的作用？",
-        "options": [
-          "加密",
-          "唯一識別且不可 NULL",
-          "自動備份",
-          "自動建立 API"
-        ]
-      }
-    ],
-    "assessmentWeights": {
-      "codingDeployment": 70,
-      "architectureDecision": 15,
-      "debugTesting": 10,
-      "concept": 5
-    }
-  }
+  "pendingLesson": null
 };
