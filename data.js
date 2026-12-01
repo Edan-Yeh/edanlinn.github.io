@@ -1,5 +1,5 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "completedDays": 48,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
@@ -7742,5 +7742,41 @@ window.CLOUD_SA_DATA = {
     "fullArchiveFrom": "Day 22",
     "rule": "保留每日完整原題、選項、使用者答案、正解、解析、實作、錯題；缺漏明示"
   },
-  "pendingLesson": null
+  "pendingLesson": {
+    "day": 49,
+    "date": "2026-12-01",
+    "topic": "Hands-on 08: Spring Boot JDBC and PostgreSQL connection",
+    "status": "pending",
+    "handsOnStatus": "awaiting_evidence",
+    "archive": "docs/cloud-ai-day49-2026-12-01.html",
+    "questions": [
+      {
+        "id": "Q1",
+        "type": "architecture",
+        "question": "Driver、DataSource、JdbcTemplate 各自職責？哪些既有類別保留？"
+      },
+      {
+        "id": "Q2",
+        "type": "debug",
+        "question": "TCP 通但認證失敗與 UNKNOWN 查無資料如何排查？提供實際測試結果。"
+      },
+      {
+        "id": "Q3",
+        "type": "concept",
+        "question": "SQL 使用 ? 參數主要目的？",
+        "options": [
+          "自動建立表",
+          "分離 SQL 與參數、降低注入風險",
+          "自動重試",
+          "自動加密"
+        ]
+      }
+    ],
+    "assessmentWeights": {
+      "codingDeployment": 70,
+      "architectureDecision": 15,
+      "debugTesting": 10,
+      "concept": 5
+    }
+  }
 };
