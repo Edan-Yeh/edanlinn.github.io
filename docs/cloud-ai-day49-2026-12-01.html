@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Day 49 JDBC</title><style>body{font:16px/1.7 system-ui;max-width:850px;margin:32px auto;padding:0 20px}pre{white-space:pre-wrap;background:#eef2f7;padding:14px}</style><h1>Day 49｜Spring Boot JDBC 與 PostgreSQL</h1><p>2026-12-01｜15–25 分鐘｜待驗收｜零雲端費用</p><p>回顧：保留 Controller、Service、Repository interface；先驗證 JDBC，不替換現有 Repository。連線故障不是查無資料。<a href="cloud-ai-day48-review-2026-11-30.html">Day 48 review</a></p><h2>1. 環境</h2><pre>java -version
+git status
+Get-Service *postgres*
+Test-NetConnection localhost -Port 5432</pre><h2>2. pom.xml dependencies 內新增</h2><pre>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-jdbc&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;org.postgresql&lt;/groupId&gt;
+  &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
+  &lt;scope&gt;runtime&lt;/scope&gt;
+&lt;/dependency&gt;</pre><p>在 src/main/resources/application.properties 保留原設定並新增：</p><pre>spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASSWORD}</pre><p>同一 PowerShell 設定，僅個人開發資料庫；密碼不提交、不截圖：</p><pre>$env:DB_URL = 'jdbc:postgresql://localhost:5432/banking_ai'
+$env:DB_USER = 'postgres'
+$secret = Read-Host 'Database password' -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+Remove-Variable secret</pre><h2>3. 真實 JDBC 測試</h2><p>新增 src/test/java/dev/edan/bankingai/PostgreSQLConnectionTest.java：</p><pre>package dev.edan.bankingai;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+class PostgreSQLConnectionTest {
+    @Autowired JdbcTemplate jdbc;
+
+    @Test
+    void connectsToBankingDatabase() {
+        assertThat(jdbc.queryForObject(
+            "SELECT current_database()", String.class))
+            .isEqualTo("banking_ai");
+    }
+
+    @Test
+    void readsExistingLoan() {
+        assertThat(jdbc.queryForObject(
+            "SELECT status FROM loans WHERE id = ?", String.class, "L001"))
+            .isEqualTo("ACTIVE");
+    }
+}</pre><p>自主新增第三個測試：UNKNOWN 用 queryForList 驗證空集合。執行 .\mvnw.cmd "-Dtest=PostgreSQLConnectionTest" test 及 .\mvnw.cmd clean test；預期 3 與 14 tests，尚未實際執行。現有測試環境需同一組環境變數；之後再隔離測試 profile。Git add 指定三檔，commit/push，提供 SHA 與真實 log，清除環境變數 Remove-Item Env:DB_PASSWORD。</p><h2>4. 作業</h2><p>Q1（15）：Driver、DataSource、JdbcTemplate 各自職責？哪些既有類別保留？Q2（10）：TCP 通但認證失敗與 UNKNOWN 查無資料如何排查？提供實際測試結果。Q3（5）：SQL 使用 ? 參數主要目的？ A 自動建立表 B 分離 SQL 與參數、降低注入風險 C 自動重試 D 自動加密。Hands-on 70：依賴與安全設定、真實查詢、第三測試、回歸及 Git 證據。未驗收不計分。</p><a href="../#ladder">返回天梯</a></html>
