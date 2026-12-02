@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
   "updatedAt": "2026-12-02",
-  "completedDays": 48,
+  "completedDays": 49,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -194,6 +194,10 @@ window.CLOUD_SA_DATA = {
     {
       "day": 48,
       "score": 94
+    },
+    {
+      "day": 49,
+      "score": 95
     }
   ],
   "roadmap": [
@@ -7727,6 +7731,148 @@ window.CLOUD_SA_DATA = {
           "status": "not_verified"
         }
       ]
+    },
+    {
+      "day": 49,
+      "date": "2026-12-01",
+      "topic": "Hands-on 08: Spring Boot JDBC and PostgreSQL connection",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day49-2026-12-01.html",
+      "questions": [
+        {
+          "id": "Q1",
+          "type": "architecture",
+          "question": "Driver、DataSource、JdbcTemplate 各自職責？哪些既有類別保留？"
+        },
+        {
+          "id": "Q2",
+          "type": "debug",
+          "question": "TCP 通但認證失敗與 UNKNOWN 查無資料如何排查？提供實際測試結果。"
+        },
+        {
+          "id": "Q3",
+          "type": "concept",
+          "question": "SQL 使用 ? 參數主要目的？",
+          "options": [
+            "自動建立表",
+            "分離 SQL 與參數、降低注入風險",
+            "自動重試",
+            "自動加密"
+          ]
+        }
+      ],
+      "assessmentWeights": {
+        "codingDeployment": 70,
+        "architectureDecision": 15,
+        "debugTesting": 10,
+        "concept": 5
+      },
+      "reviewUrl": "docs/cloud-ai-day49-review-2026-12-01.html",
+      "reviewPublishedAt": "2026-12-02",
+      "reviewStatus": "published",
+      "mobilePractice": {
+        "date": "2026-12-01",
+        "rounds": [
+          {
+            "score": 93,
+            "answers": [
+              "C",
+              "B",
+              "C",
+              "B",
+              "C",
+              "客戶無法查詢資料\n錯誤代碼500服務異常\n定期確認服務是否有異常，再發先問題時看能不能切換到備援，會自動發信件提醒大家"
+            ]
+          },
+          {
+            "score": 100,
+            "answers": [
+              "B",
+              "D",
+              "A",
+              "C",
+              "B"
+            ]
+          },
+          {
+            "score": 100,
+            "answers": [
+              "C",
+              "D",
+              "A",
+              "B",
+              "D"
+            ]
+          }
+        ],
+        "average": 97.7,
+        "correct": 15,
+        "total": 15,
+        "officialScore": null
+      },
+      "weaknesses": [
+        {
+          "topic": "Explicit layer boundaries and DataSource vs pool",
+          "priority": "high",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Actual authentication failure and recovery experiment",
+          "priority": "high",
+          "status": "not_verified"
+        },
+        {
+          "topic": "PowerShell secret lifecycle and isolated test profile",
+          "priority": "medium",
+          "status": "awaiting_practice"
+        }
+      ],
+      "gradedAt": "2026-12-02",
+      "score": 95,
+      "assessment": {
+        "codingDeployment": {
+          "earned": 70,
+          "max": 70
+        },
+        "architectureDecision": {
+          "earned": 12,
+          "max": 15
+        },
+        "debugTesting": {
+          "earned": 8,
+          "max": 10
+        },
+        "concept": {
+          "earned": 5,
+          "max": 5
+        }
+      },
+      "answers": {
+        "architecture": "JDBC Driver  : 與PostgreSQL 溝通\nDataSource : 提供與管理資料庫連線\nJdbcTemplate : 執行SQL或處理查詢結果\n基本上都不太用改，只是要設定資料庫環境變數和啟用，跟如何把資料庫實際應用或儲存",
+        "debug": "先透過 Log 或錯誤訊息判斷異常發生在哪一個階段。\n\nTCP 連線成功但資料庫認證失敗，代表網路及 Port 可以連通，但可能因帳號、密碼或資料庫認證規則有誤，導致無法建立有效的資料庫連線。應檢查 DB_USER、DB_PASSWORD 及 PostgreSQL 的認證錯誤訊息。\n\nUNKNOWN 查無資料，代表資料庫已成功連線、認證及執行 SQL，只是沒有符合查詢條件的資料。使用 queryForList() 時會回傳空 List，而非 NULL；若使用 queryForObject()，則會拋出 EmptyResultDataAccessException。\n\n因此，應將資料庫認證失敗視為系統或設定異常，而查無資料則屬於正常的業務查詢結果。",
+        "concept": "B",
+        "code": "@Test\n    void returnsEmptyForUnknownLoan() {\n\n        assertThat(jdbc.queryForList(\n                \"SELECT status FROM loans WHERE id = ?\",\n                String.class,\n                \"UNKNOWN\"))\n                .isEmpty();\n"
+      },
+      "corrections": {
+        "architecture": "12/15：三元件正確；未明列 Controller、Service、Repository interface、InMemory 實作保留；DataSource 是連線取得介面，HikariCP 管理池。",
+        "debug": "8/10：分類正確，實際成功查詢有證據；認證失敗與停機復原未實測。PowerShell 先讀密碼、轉換、再移除變數。",
+        "concept": "5/5：參數化 SQL 正確。",
+        "coding": "70/70：三檔 commit patch 已核對，第三測試完整括號存在；本機 3/3、14/14。"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "79741046ce1ffa8978b75c6183efcd0acd079d7d",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "User local logs 2026-12-02 14:56:40 and 14:57:28 +08:00; Java 21.0.13, Spring Boot 4.1.2, PostgreSQL service running, TCP 5432 true, Hikari PgConnection added; targeted 3/3 in 11.100s, regression 14/14 in 13.535s, zero failures/errors/skipped. Commit patch verified remotely; no independent test execution. Auth failure and DB stop/restart not tested. Checklist unchecked but evidence supersedes.",
+        "tests": {
+          "jdbc": 3,
+          "total": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
     }
   ],
   "cloudComparison": {
@@ -7742,96 +7888,5 @@ window.CLOUD_SA_DATA = {
     "fullArchiveFrom": "Day 22",
     "rule": "保留每日完整原題、選項、使用者答案、正解、解析、實作、錯題；缺漏明示"
   },
-  "pendingLesson": {
-    "day": 49,
-    "date": "2026-12-01",
-    "topic": "Hands-on 08: Spring Boot JDBC and PostgreSQL connection",
-    "status": "pending",
-    "handsOnStatus": "awaiting_evidence",
-    "archive": "docs/cloud-ai-day49-2026-12-01.html",
-    "questions": [
-      {
-        "id": "Q1",
-        "type": "architecture",
-        "question": "Driver、DataSource、JdbcTemplate 各自職責？哪些既有類別保留？"
-      },
-      {
-        "id": "Q2",
-        "type": "debug",
-        "question": "TCP 通但認證失敗與 UNKNOWN 查無資料如何排查？提供實際測試結果。"
-      },
-      {
-        "id": "Q3",
-        "type": "concept",
-        "question": "SQL 使用 ? 參數主要目的？",
-        "options": [
-          "自動建立表",
-          "分離 SQL 與參數、降低注入風險",
-          "自動重試",
-          "自動加密"
-        ]
-      }
-    ],
-    "assessmentWeights": {
-      "codingDeployment": 70,
-      "architectureDecision": 15,
-      "debugTesting": 10,
-      "concept": 5
-    },
-    "reviewUrl": "docs/cloud-ai-day49-review-2026-12-01.html",
-    "reviewPublishedAt": "2026-12-02",
-    "reviewStatus": "mobile_review_published_hands_on_pending",
-    "mobilePractice": {
-      "date": "2026-12-01",
-      "rounds": [
-        {
-          "score": 93,
-          "answers": [
-            "C",
-            "B",
-            "C",
-            "B",
-            "C",
-            "客戶無法查詢資料\n錯誤代碼500服務異常\n定期確認服務是否有異常，再發先問題時看能不能切換到備援，會自動發信件提醒大家"
-          ]
-        },
-        {
-          "score": 100,
-          "answers": [
-            "B",
-            "D",
-            "A",
-            "C",
-            "B"
-          ]
-        },
-        {
-          "score": 100,
-          "answers": [
-            "C",
-            "D",
-            "A",
-            "B",
-            "D"
-          ]
-        }
-      ],
-      "average": 97.7,
-      "correct": 15,
-      "total": 15,
-      "officialScore": null
-    },
-    "weaknesses": [
-      {
-        "topic": "HTTP 500 vs 503 and concrete monitoring",
-        "priority": "high",
-        "status": "awaiting_practice"
-      },
-      {
-        "topic": "JDBC integration and recovery evidence",
-        "priority": "high",
-        "status": "awaiting_evidence"
-      }
-    ]
-  }
+  "pendingLesson": null
 };
