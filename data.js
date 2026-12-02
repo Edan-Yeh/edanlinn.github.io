@@ -1,5 +1,5 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
   "completedDays": 48,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
@@ -7777,6 +7777,61 @@ window.CLOUD_SA_DATA = {
       "architectureDecision": 15,
       "debugTesting": 10,
       "concept": 5
-    }
+    },
+    "reviewUrl": "docs/cloud-ai-day49-review-2026-12-01.html",
+    "reviewPublishedAt": "2026-12-02",
+    "reviewStatus": "mobile_review_published_hands_on_pending",
+    "mobilePractice": {
+      "date": "2026-12-01",
+      "rounds": [
+        {
+          "score": 93,
+          "answers": [
+            "C",
+            "B",
+            "C",
+            "B",
+            "C",
+            "客戶無法查詢資料\n錯誤代碼500服務異常\n定期確認服務是否有異常，再發先問題時看能不能切換到備援，會自動發信件提醒大家"
+          ]
+        },
+        {
+          "score": 100,
+          "answers": [
+            "B",
+            "D",
+            "A",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "score": 100,
+          "answers": [
+            "C",
+            "D",
+            "A",
+            "B",
+            "D"
+          ]
+        }
+      ],
+      "average": 97.7,
+      "correct": 15,
+      "total": 15,
+      "officialScore": null
+    },
+    "weaknesses": [
+      {
+        "topic": "HTTP 500 vs 503 and concrete monitoring",
+        "priority": "high",
+        "status": "awaiting_practice"
+      },
+      {
+        "topic": "JDBC integration and recovery evidence",
+        "priority": "high",
+        "status": "awaiting_evidence"
+      }
+    ]
   }
 };
