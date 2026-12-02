@@ -4,4 +4,25 @@
 Test-NetConnection localhost -Port 5432
 .\mvnw.cmd "-Dtest=PostgreSQLConnectionTest" test
 .\mvnw.cmd clean test
-git rev-parse HEAD</pre><p>自主 UNKNOWN 測試：使用 queryForList 與參數化 SQL，斷言空集合。觀察 breakpoint、提交 log 與 SHA。未執行，無實作證據。現有 API 尚未替換 Repository，不應宣稱 DB 故障已造成 API 503。</p><p>高優先：HTTP 故障分類、監控指標及實際 JDBC；中優先：安全 failover、連線池容量與冪等實作。理解驗證：DB 正常但查無資料與 DB 無法連線如何區分？待實作複習。</p><a href="cloud-ai-day49-2026-12-01.html">返回課程</a> · <a href="../#ladder">返回天梯</a></html>
+git rev-parse HEAD</pre><p>自主 UNKNOWN 測試：使用 queryForList 與參數化 SQL，斷言空集合。觀察 breakpoint、提交 log 與 SHA。未執行，無實作證據。現有 API 尚未替換 Repository，不應宣稱 DB 故障已造成 API 503。</p><p>高優先：HTTP 故障分類、監控指標及實際 JDBC；中優先：安全 failover、連線池容量與冪等實作。理解驗證：DB 正常但查無資料與 DB 無法連線如何區分？待實作複習。</p><a href="cloud-ai-day49-2026-12-01.html">返回課程</a> · <a href="../#ladder">返回天梯</a><section><h1>正式實作驗收｜2026-12-02｜95/100</h1><p>Hands-on 70/70、架構12/15、Debug 8/10、觀念5/5。核心實作通過，補強待驗證。</p><h2>原題、原始答案與差異</h2><h3>Q1 Driver、DataSource、JdbcTemplate 各自職責？哪些既有類別保留？</h3><pre>JDBC Driver  : 與PostgreSQL 溝通
+DataSource : 提供與管理資料庫連線
+JdbcTemplate : 執行SQL或處理查詢結果
+基本上都不太用改，只是要設定資料庫環境變數和啟用，跟如何把資料庫實際應用或儲存</pre><p>12/15：三元件正確；未明列 Controller、Service、Repository interface、InMemory 實作保留；DataSource 是連線取得介面，HikariCP 管理池。</p><h3>Q2 TCP 通但認證失敗與 UNKNOWN 查無資料如何排查？提供實際測試結果。</h3><pre>先透過 Log 或錯誤訊息判斷異常發生在哪一個階段。
+
+TCP 連線成功但資料庫認證失敗，代表網路及 Port 可以連通，但可能因帳號、密碼或資料庫認證規則有誤，導致無法建立有效的資料庫連線。應檢查 DB_USER、DB_PASSWORD 及 PostgreSQL 的認證錯誤訊息。
+
+UNKNOWN 查無資料，代表資料庫已成功連線、認證及執行 SQL，只是沒有符合查詢條件的資料。使用 queryForList() 時會回傳空 List，而非 NULL；若使用 queryForObject()，則會拋出 EmptyResultDataAccessException。
+
+因此，應將資料庫認證失敗視為系統或設定異常，而查無資料則屬於正常的業務查詢結果。</pre><p>8/10：分類正確，實際成功查詢有證據；認證失敗與停機復原未實測。PowerShell 先讀密碼、轉換、再移除變數。</p><h3>Q3 SQL 使用 ? 參數主要目的？</h3><p>自動建立表；分離 SQL 與參數、降低注入風險；自動重試；自動加密</p><pre>B</pre><p>5/5：參數化 SQL 正確。</p><h3>自主 Coding：UNKNOWN 空集合</h3><pre>@Test
+    void returnsEmptyForUnknownLoan() {
+
+        assertThat(jdbc.queryForList(
+                "SELECT status FROM loans WHERE id = ?",
+                String.class,
+                "UNKNOWN"))
+                .isEmpty();
+</pre><p>提交片段缺結尾括號，遠端完整程式有括號，不扣分。標準答案與實際 SQL、String.class、UNKNOWN、isEmpty 一致。</p><p>70/70：三檔 commit patch 已核對，第三測試完整括號存在；本機 3/3、14/14。</p><h2>實際證據</h2><p>User local logs 2026-12-02 14:56:40 and 14:57:28 +08:00; Java 21.0.13, Spring Boot 4.1.2, PostgreSQL service running, TCP 5432 true, Hikari PgConnection added; targeted 3/3 in 11.100s, regression 14/14 in 13.535s, zero failures/errors/skipped. Commit patch verified remotely; no independent test execution. Auth failure and DB stop/restart not tested. Checklist unchecked but evidence supersedes.</p><a href="https://github.com/Edan-Yeh/banking-ai-platform/commit/79741046ce1ffa8978b75c6183efcd0acd079d7d">驗收 commit</a><h2>NET 與 Debug</h2><p>Next：明確區分 Controller、Service、Repository interface 與實作。Example：DataSource 提供 Connection，HikariCP 管理池，Driver 通訊，JdbcTemplate 執行 SQL。Try：只在個人 DB 測試錯誤密碼後恢復正確密碼，確認失敗與成功；勿反覆嘗試或操作共用 DB。</p><pre>$secret = Read-Host 'Database password' -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+Remove-Variable secret
+.\mvnw.cmd "-Dtest=PostgreSQLConnectionTest" test
+Remove-Item Env:DB_PASSWORD</pre><p>實際 PowerShell 錯誤 VariableNotFound：提前移除 secret；重新讀取後成功。Mockito agent 為警告非測試失敗。未驗證 DB 停機復原或 HTTP 503；API 仍使用 InMemory。後續隔離 test profile，避免 CI 依賴本機 DB。</p><h2>弱點及理解驗證</h2><p>高：明列保留層、認證失敗與復原；中：密碼變數生命週期、測試隔離。下次問：兩個 Repository Bean 同時存在時如何選擇？DB 查無資料與連線失敗如何映射 HTTP？待複習，不重複計分。</p></section></html>
