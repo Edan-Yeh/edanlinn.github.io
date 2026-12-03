@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-02",
-  "completedDays": 49,
+  "updatedAt": "2026-12-03",
+  "completedDays": 50,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -198,6 +198,10 @@ window.CLOUD_SA_DATA = {
     {
       "day": 49,
       "score": 95
+    },
+    {
+      "day": 50,
+      "score": 93
     }
   ],
   "roadmap": [
@@ -7868,6 +7872,103 @@ window.CLOUD_SA_DATA = {
         "tests": {
           "jdbc": 3,
           "total": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 50,
+      "date": "2026-12-03",
+      "topic": "Hands-on 09: JdbcLoanRepository",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day50-2026-12-03.html",
+      "reviewUrl": "docs/cloud-ai-day50-review-2026-12-03.html",
+      "reviewPublishedAt": "2026-12-03",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-03",
+      "score": 93,
+      "questions": [
+        {
+          "id": "Q1",
+          "type": "architecture",
+          "question": "為什麼新增 JdbcLoanRepository 後，不需要修改 LoanController、LoanService 和 LoanRepository Interface？如果未來需要同時支援 InMemory 與 PostgreSQL，應如何選擇實作？"
+        },
+        {
+          "id": "Q2",
+          "type": "debug",
+          "question": "為什麼使用 L002 比 L001 更適合驗證資料來源已經切換？如果 L002 回傳 404，你會如何排查？請搭配實際測試結果。"
+        },
+        {
+          "id": "Q3",
+          "type": "concept",
+          "question": "RowMapper 的主要功能是什麼？",
+          "options": [
+            "自動建立 PostgreSQL 資料表",
+            "管理資料庫連線池",
+            "將 SQL 查詢結果的每一列轉換成 Java 資料結構",
+            "自動處理 HTTP 404"
+          ]
+        }
+      ],
+      "assessmentWeights": {
+        "codingDeployment": 70,
+        "architectureDecision": 15,
+        "debugTesting": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "codingDeployment": {
+          "earned": 70,
+          "max": 70
+        },
+        "architectureDecision": {
+          "earned": 10,
+          "max": 15
+        },
+        "debugTesting": {
+          "earned": 8,
+          "max": 10
+        },
+        "concept": {
+          "earned": 5,
+          "max": 5
+        }
+      },
+      "answers": {
+        "architecture": "JdbcLoanRepository，這是透過注入方式，所以邏輯沒有變，只是來源調整，在過程中都會透過介面轉換。InMemory模擬資料時候使用，PostgreSQL真實且長久化資料。",
+        "debug": "L001在InMemoryLoanRepository就已經模擬，所以轉換成InMemoryLoanRepository可以用L002更明確是因為InMemory沒有L002。\n如果L002回傳404，\n1.先檢查 URI 與 HTTP method、@GetMapping 與類別路徑、Component Scan 與 context path。\n2.再排除 catch-all handler。\n3. 確認Terminal是否有錯誤\n4.找到進入fuction，確認是回傳甚麼，如果真的查無資料就符合預期",
+        "concept": "C",
+        "code": "    @Test\n    void findsLoanOnlyInPostgreSQL() {\n        var result = repository.findById(\"L002\");\n\n        assertThat(result).isPresent();\n\n        assertThat(result.orElseThrow())\n                .containsEntry(\"id\", \"L002\")\n                .containsEntry(\"status\", \"CLOSED\");\n\n    }\n\n    @Test\n    void returnsEmptyForUnknownLoan() {\n        var result = repository.findById(\"UNKNOWN\");\n\n        assertThat(result).isEmpty();\n    }"
+      },
+      "corrections": {
+        "architecture": "10/15：未說明 @Primary/@Qualifier/@Profile",
+        "debug": "8/10：優先確認 Bean、DB/schema、SQL",
+        "concept": "5/5",
+        "coding": "70/70"
+      },
+      "weaknesses": [
+        {
+          "topic": "Bean selection and interface abstraction",
+          "priority": "high",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Evidence-driven debugging and DB recovery",
+          "priority": "high",
+          "status": "not_verified"
+        }
+      ],
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "f836809ce5226860494134aa8d6f54e1b60a657d",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "2026-12-03 本機提交：Java 21.0.13、Boot 4.1.2、TCP 5432 true、Hikari PgConnection；指定 4/4，回歸 18/18，零失敗/錯誤/跳過；L001 200 ACTIVE、L002 200 CLOSED、UNKNOWN 404；Git push 成功。遠端 SHA f836809ce5226860494134aa8d6f54e1b60a657d 的兩個 Java 檔案已讀取核對。未獨立執行測試；故障注入未驗證。",
+        "tests": {
+          "jdbc": 4,
+          "total": 18,
           "failures": 0,
           "errors": 0,
           "skipped": 0
