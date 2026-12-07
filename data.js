@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-03",
-  "completedDays": 50,
+  "updatedAt": "2026-12-07",
+  "completedDays": 51,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -201,6 +201,10 @@ window.CLOUD_SA_DATA = {
     },
     {
       "day": 50,
+      "score": 93
+    },
+    {
+      "day": 51,
       "score": 93
     }
   ],
@@ -7969,6 +7973,71 @@ window.CLOUD_SA_DATA = {
         "tests": {
           "jdbc": 4,
           "total": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 51,
+      "date": "2026-12-07",
+      "topic": "Hands-on 10: Database Failure × Exception Handling",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day51-2026-12-07.html",
+      "reviewUrl": "docs/cloud-ai-day51-review-2026-12-07.html",
+      "reviewPublishedAt": "2026-12-07",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-07",
+      "score": 93,
+      "questions": [
+        "為什麼要使用 Global Exception Handler，而不是在每個 Controller 中撰寫 Try-Catch？為什麼正式資料庫故障時不能透過 InMemory 提供資料？",
+        "如果 PostgreSQL 停止後 API 回傳 500 而不是 503，你會如何定位問題？請結合本次實際 Log、測試與復原結果說明。",
+        "@RestControllerAdvice 與 @ExceptionHandler 分別負責什麼？"
+      ],
+      "answers": [
+        "1.因為Global Exception Handler是在更前面一層，且統一模組化，維護起來也比較輕鬆，也比較好排查問題。\n2.如果每個Controller維護成本較高，且各個Controllerㄧ有自己寫法和錯誤不一定。\n3.因為正式資料無法永久存在InMemory，當程式關閉後就會消失，也很難去ㄨ會消失，也很難去做應用。",
+        "我會先確認 PostgreSQL 確實已停止，再用同一筆 API 請求的 HTTP 回應、Spring Log 和例外類型，判斷 500 是在哪一層產生的。",
+        "@RestControllerAdvice 統一處理 REST API 的例外，並回傳一致的錯誤格式\n@ExceptionHandler 真對不同錯誤給予資訊"
+      ],
+      "corrections": [
+        "集中式 MVC 例外解析在例外發生後介入，並非前置層；統一錯誤契約、降低重複；禁止以模擬資料冒充正式帳務，暫時不可用回503。扣4分：位置與資料真實性。",
+        "確認服務與TCP，檢查同一請求的例外及 root cause、精確匹配與 breakpoint，重啟後重送。實際503→200，真實故障 stack trace 未提交。扣2分。",
+        "Advice 註冊共通 REST 處理範圍；ExceptionHandler 映射例外類型至方法，格式由程式設計。扣1分。"
+      ],
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 70,
+        "architecture": 11,
+        "debug": 8,
+        "concept": 4
+      },
+      "weaknesses": [
+        {
+          "topic": "MVC exception resolution and data integrity",
+          "priority": "high",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Actual failure root cause and MVC mapping test",
+          "priority": "high",
+          "status": "not_verified"
+        }
+      ],
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "8a4059f26bbd16f6db17b3c0f019eeabe6f9d3ea",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "使用者提交：Java21.0.13.1 / Boot4.1.2；Handler 2/2 6.582s，clean test 20/20 11.078s，零失敗錯誤跳過；Hikari PgConnection；L001 200 ACTIVE、L002 200 CLOSED、UNKNOWN 404；服務 Stopped，15:32:42 HTTP503 DATABASE_UNAVAILABLE；Running、TCP5432 True，15:33:22 HTTP200；40秒為回應間隔非RTO。遠端兩檔已讀取核對，未獨立執行測試。",
+        "tests": {
+          "handler": 2,
+          "total": 20,
           "failures": 0,
           "errors": 0,
           "skipped": 0
