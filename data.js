@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-07",
-  "completedDays": 51,
+  "updatedAt": "2026-12-10",
+  "completedDays": 53,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -205,6 +205,14 @@ window.CLOUD_SA_DATA = {
     },
     {
       "day": 51,
+      "score": 93
+    },
+    {
+      "day": 52,
+      "score": 94
+    },
+    {
+      "day": 53,
       "score": 93
     }
   ],
@@ -8038,6 +8046,145 @@ window.CLOUD_SA_DATA = {
         "tests": {
           "handler": 2,
           "total": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 52,
+      "date": "2026-12-08",
+      "topic": "Hands-on 11: Environment Profile × Configuration Management",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day52-2026-12-08.html",
+      "reviewUrl": "docs/cloud-ai-day52-review-2026-12-08.html",
+      "reviewPublishedAt": "2026-12-10",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-10",
+      "score": 94,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 70,
+        "architecture": 13,
+        "debug": 7,
+        "concept": 4
+      },
+      "questions": [
+        "為什麼今天使用 @Profile，而不是繼續使用 @Primary？如果正式部署時忘記設定 Profile，讓程式啟動失敗與自動使用 Mock 相比，你會選擇哪一種？為什麼？",
+        "已設定 SPRING_PROFILES_ACTIVE=mock，但 Spring Boot 仍嘗試建立 PostgreSQL DataSource，應如何定位及處理？請結合今天實際執行結果。",
+        "@Profile 與 @ActiveProfiles 的差異是什麼？"
+      ],
+      "answers": [
+        "@Primary是預設，今日實作是要指定路徑所以用@Profile。\n讓程式啟動失敗，因為啟動失敗不會給客戶虛擬資料。",
+        "1.先排除編譯版本問題\n2.確認資料來源並加上@Profile(\"postgres\")\n3.用兩個 Profile 驗收，並查看結果",
+        "@ActiveProfiles是測試時使用，postgres 啟用時，這個 Repository 才會成為 Spring Bean。"
+      ],
+      "corrections": [
+        "Profile 控制 Bean 註冊；Primary 選擇候選者；fail closed。13/15",
+        "檢查 JDBC auto-configuration 與 mock 排除設定。7/10",
+        "ActiveProfiles 指定測試環境，Profile 控制 Bean 註冊。4/5"
+      ],
+      "weaknesses": [
+        {
+          "topic": "Mock DataSource isolation and profile conflicts",
+          "priority": "high",
+          "status": "not_verified"
+        }
+      ],
+      "netReview": {
+        "answers": [
+          "B",
+          "C",
+          "D",
+          "C"
+        ],
+        "score": 100,
+        "status": "passed"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "8e69993bde1addcc4b9684ae68dc906223cd0642",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "24/24 tests 14.225s；mock L001 200 L002 404；postgres L001 200 L002 200 UNKNOWN 404；遠端 commit 已核對。",
+        "tests": {
+          "total": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 53,
+      "date": "2026-12-09",
+      "topic": "Hands-on 12: Database Schema Management × Flyway",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day53-2026-12-09.html",
+      "reviewUrl": "docs/cloud-ai-day53-review-2026-12-09.html",
+      "reviewPublishedAt": "2026-12-10",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-10",
+      "score": 93,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 70,
+        "architecture": 11,
+        "debug": 7,
+        "concept": 5
+      },
+      "questions": [
+        "原正式問答待核對"
+      ],
+      "answers": [
+        "原逐字答案未取得"
+      ],
+      "corrections": [
+        "先前暫定85，實作補強恢復8分；保留既有架構及Debug扣分。"
+      ],
+      "weaknesses": [
+        {
+          "topic": "NET original questions Q1 Q2 Q4",
+          "priority": "medium",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Flyway checksum mismatch fault injection",
+          "priority": "medium",
+          "status": "not_verified"
+        }
+      ],
+      "netReview": {
+        "answers": [
+          "C",
+          "B",
+          "D",
+          "C"
+        ],
+        "status": "partial_verification",
+        "verifiedCorrect": [
+          3
+        ]
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "93f9844b9d6114121aab244d16bebe529781e7a2",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "2026-12-10 24/24 17.902s BUILD SUCCESS；Flyway 2 migrations validated, schema version 2, no migration necessary；截圖 L001 ACTIVE TWD、L002 CLOSED TWD；history V1 checksum1473655805 true、V2 checksum1662423010 true；遠端參數化測試 commit 已核對；未獨立執行 Maven。",
+        "tests": {
+          "total": 24,
           "failures": 0,
           "errors": 0,
           "skipped": 0
