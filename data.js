@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-10",
-  "completedDays": 53,
+  "updatedAt": "2026-12-11",
+  "completedDays": 54,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -214,6 +214,10 @@ window.CLOUD_SA_DATA = {
     {
       "day": 53,
       "score": 93
+    },
+    {
+      "day": 54,
+      "score": 92
     }
   ],
   "roadmap": [
@@ -8185,6 +8189,80 @@ window.CLOUD_SA_DATA = {
         "executionEvidence": "2026-12-10 24/24 17.902s BUILD SUCCESS；Flyway 2 migrations validated, schema version 2, no migration necessary；截圖 L001 ACTIVE TWD、L002 CLOSED TWD；history V1 checksum1473655805 true、V2 checksum1662423010 true；遠端參數化測試 commit 已核對；未獨立執行 Maven。",
         "tests": {
           "total": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 54,
+      "date": "2026-12-11",
+      "topic": "Hands-on 13: Database Migration × Automated Quality Gates",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day54-2026-12-11.html",
+      "reviewUrl": "docs/cloud-ai-day54-review-2026-12-11.html",
+      "reviewPublishedAt": "2026-12-11",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-11",
+      "score": 92,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 66,
+        "architecture": 15,
+        "debug": 6,
+        "concept": 5
+      },
+      "questions": [
+        "Flyway 顯示 Schema is up to date，為什麼我們仍然需要自行撰寫 Schema Test 和 Data Integrity Test？在銀行系統部署流程中，這些測試應該扮演什麼角色？",
+        "如果 MockProfileTest 可以正常啟動，但新增的 mockDoesNotCreateDataSource() 測試失敗，你會如何定位問題？請說明可能原因及實際驗證方式。",
+        "為什麼今天驗證 Migration History 使用 contains(\"1\", \"2\")，而不是 containsExactly(\"1\", \"2\")？"
+      ],
+      "answers": [
+        "Schema is up to date 表示 Flyway 在目前連線的資料庫中，對這次找到的 migration 沒有待執行的腳本。即使版本已更新，我們仍需要確認更新後的資料庫結構和資料內容符合需求。\n\nSchema Test 驗證資料庫結構，例如資料表是否有真的異動成功。\nData Integrity Test驗證需求是否符預期，例如我這次都要找全部為台幣的資料。\n\n在銀行系統部署流程中擔任部署放行門檻。在 SIT／UAT 完成 migration 後執行，並保留測試結果供覆核。任一項失敗，就應擋下該版本的正式上線，修正並重驗後再放行。",
+        "1.先確認是否為最新版本\n2.確認其他是否正常啟動\n3.到mockDoesNotCreateDataSource確認是否有註冊資料來源 Bean\n4.修正後重跑驗證",
+        "C"
+      ],
+      "corrections": [
+        "15/15：版本無待執行不等於結構及資料符合需求；Schema、Data Integrity 作為部署門檻，失敗阻擋並保留稽核證據。",
+        "6/10：缺少根因分析，扣4。確認 mock active profile、Bean 名稱與類型、DataSourceAutoConfiguration 排除、手動 @Bean 與 Condition Evaluation Report，再重跑。",
+        "5/5：C，contains 允許後續 V3，containsExactly 不允許額外元素。",
+        "Schema 查詢加 WHERE table_schema = 'public' AND table_name = 'loans'。\nvar loans = jdbc.queryForList(\"\"\"\n SELECT id, currency FROM public.loans\n WHERE id IN ('L001','L002') ORDER BY id\n \"\"\");\nassertThat(loans).hasSize(2).satisfiesExactly(\n row -> assertThat(row).containsEntry(\"id\",\"L001\").containsEntry(\"currency\",\"TWD\"),\n row -> assertThat(row).containsEntry(\"id\",\"L002\").containsEntry(\"currency\",\"TWD\"));\n原 allSatisfy 空集合或缺少 L002 仍可通過。Coding 66/70：schema -1、指定資料存在 -3。\nDebug: context.getBeansOfType(DataSource.class).forEach((name,bean)->System.out.println(name+\" : \"+bean.getClass().getName()));\nspring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration\nspring.flyway.enabled=false\n.\\mvnw.cmd \"-Dtest=MockProfileTest\" \"-Ddebug=true\" test\n.\\mvnw.cmd clean test"
+      ],
+      "weaknesses": [
+        {
+          "topic": "Schema and fixture false positives",
+          "priority": "high",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "DataSource root cause",
+          "priority": "medium",
+          "status": "awaiting_review"
+        },
+        {
+          "topic": "Mock Bean isolation",
+          "priority": "high",
+          "status": "verified"
+        }
+      ],
+      "netReview": {
+        "status": "awaiting_review",
+        "exercise": "Next：防止 false positive。Example：缺 L002 時 allSatisfy 仍可能通過。Try：在測試程式中以空 List、單筆 L001 模擬，不刪資料庫資料；改用指定 ID 與筆數 assertion。理解驗證（待作答）：1. 空 List 的 allSatisfy 是否通過？2. public 缺 currency 但 archive 有，原 SQL 是否可能通過？3. mock 出現 DataSource，應查 auto-config 還是只查 Repository？"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "35ace697dcf2cc49355faf5e27ee94c124ae6d04",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "2026-12-11 指定7/7 10.833s；完整29/29 13.776s；Failures/Errors/Skipped 均0；PostgreSQL 19 真實連線，Flyway validated 2 migrations，public version 2，no migration necessary；mock context 無 DataSource/Flyway Bean。測試在暫存目錄執行，Git 在原 repo 提交，遠端兩檔與提交 diff 一致，未獨立執行 Maven。",
+        "tests": {
+          "total": 29,
           "failures": 0,
           "errors": 0,
           "skipped": 0
