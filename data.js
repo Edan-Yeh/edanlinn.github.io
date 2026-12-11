@@ -8239,12 +8239,14 @@ window.CLOUD_SA_DATA = {
         {
           "topic": "Schema and fixture false positives",
           "priority": "high",
-          "status": "awaiting_review"
+          "status": "concept_verified",
+          "practicalStatus": "awaiting_evidence"
         },
         {
           "topic": "DataSource root cause",
           "priority": "medium",
-          "status": "awaiting_review"
+          "status": "concept_verified",
+          "practicalStatus": "awaiting_evidence"
         },
         {
           "topic": "Mock Bean isolation",
@@ -8253,8 +8255,23 @@ window.CLOUD_SA_DATA = {
         }
       ],
       "netReview": {
-        "status": "awaiting_review",
-        "exercise": "Next：防止 false positive。Example：缺 L002 時 allSatisfy 仍可能通過。Try：在測試程式中以空 List、單筆 L001 模擬，不刪資料庫資料；改用指定 ID 與筆數 assertion。理解驗證（待作答）：1. 空 List 的 allSatisfy 是否通過？2. public 缺 currency 但 archive 有，原 SQL 是否可能通過？3. mock 出現 DataSource，應查 auto-config 還是只查 Repository？"
+        "status": "concept_verified",
+        "exercise": "Next：防止 false positive。Example：缺 L002 時 allSatisfy 仍可能通過。Try：在測試程式中以空 List、單筆 L001 模擬，不刪資料庫資料；改用指定 ID 與筆數 assertion。理解驗證（待作答）：1. 空 List 的 allSatisfy 是否通過？2. public 缺 currency 但 archive 有，原 SQL 是否可能通過？3. mock 出現 DataSource，應查 auto-config 還是只查 Repository？",
+        "score": 100,
+        "answers": [
+          "B",
+          "C",
+          "D",
+          "C"
+        ],
+        "correctAnswers": [
+          "B",
+          "C",
+          "D",
+          "C"
+        ],
+        "reviewedAt": "2026-12-11",
+        "practicalStatus": "awaiting_evidence"
       },
       "practical": {
         "repository": "Edan-Yeh/banking-ai-platform",
