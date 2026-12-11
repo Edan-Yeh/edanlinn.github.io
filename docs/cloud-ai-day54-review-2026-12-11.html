@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 54 完整解答與改善方案｜92/100</title><style>body{font:16px/1.7 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#182433}pre{white-space:pre-wrap;background:#f1f5f9;padding:16px}a{color:#1558a0}</style></head><body><a href="../index.html#ladder">返回天梯</a><h1>Day 54 完整解答與改善方案｜92/100</h1><p>2026-12-11｜Coding 66/70、Architecture 15/15、Debug 6/10、Concept 5/5</p><h2>原題、原答與批改</h2><h3>Q1 Flyway 顯示 Schema is up to date，為什麼我們仍然需要自行撰寫 Schema Test 和 Data Integrity Test？在銀行系統部署流程中，這些測試應該扮演什麼角色？</h3><pre>Schema is up to date 表示 Flyway 在目前連線的資料庫中，對這次找到的 migration 沒有待執行的腳本。即使版本已更新，我們仍需要確認更新後的資料庫結構和資料內容符合需求。
+
+Schema Test 驗證資料庫結構，例如資料表是否有真的異動成功。
+Data Integrity Test驗證需求是否符預期，例如我這次都要找全部為台幣的資料。
+
+在銀行系統部署流程中擔任部署放行門檻。在 SIT／UAT 完成 migration 後執行，並保留測試結果供覆核。任一項失敗，就應擋下該版本的正式上線，修正並重驗後再放行。</pre><p>15/15：版本無待執行不等於結構及資料符合需求；Schema、Data Integrity 作為部署門檻，失敗阻擋並保留稽核證據。</p><h3>Q2 如果 MockProfileTest 可以正常啟動，但新增的 mockDoesNotCreateDataSource() 測試失敗，你會如何定位問題？請說明可能原因及實際驗證方式。</h3><pre>1.先確認是否為最新版本
+2.確認其他是否正常啟動
+3.到mockDoesNotCreateDataSource確認是否有註冊資料來源 Bean
+4.修正後重跑驗證</pre><p>6/10：缺少根因分析，扣4。確認 mock active profile、Bean 名稱與類型、DataSourceAutoConfiguration 排除、手動 @Bean 與 Condition Evaluation Report，再重跑。</p><h3>Q3 為什麼今天驗證 Migration History 使用 contains("1", "2")，而不是 containsExactly("1", "2")？</h3><pre>C</pre><p>5/5：C，contains 允許後續 V3，containsExactly 不允許額外元素。</p><h2>實作證據</h2><p>2026-12-11 指定7/7 10.833s；完整29/29 13.776s；Failures/Errors/Skipped 均0；PostgreSQL 19 真實連線，Flyway validated 2 migrations，public version 2，no migration necessary；mock context 無 DataSource/Flyway Bean。測試在暫存目錄執行，Git 在原 repo 提交，遠端兩檔與提交 diff 一致，未獨立執行 Maven。</p><a href="https://github.com/Edan-Yeh/banking-ai-platform/commit/35ace697dcf2cc49355faf5e27ee94c124ae6d04">原始程式與 commit</a><h2>改善方案與 Debug</h2><pre>Schema 查詢加 WHERE table_schema = 'public' AND table_name = 'loans'。
+var loans = jdbc.queryForList("""
+ SELECT id, currency FROM public.loans
+ WHERE id IN ('L001','L002') ORDER BY id
+ """);
+assertThat(loans).hasSize(2).satisfiesExactly(
+ row -&gt; assertThat(row).containsEntry("id","L001").containsEntry("currency","TWD"),
+ row -&gt; assertThat(row).containsEntry("id","L002").containsEntry("currency","TWD"));
+原 allSatisfy 空集合或缺少 L002 仍可通過。Coding 66/70：schema -1、指定資料存在 -3。
+Debug: context.getBeansOfType(DataSource.class).forEach((name,bean)-&gt;System.out.println(name+" : "+bean.getClass().getName()));
+spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+spring.flyway.enabled=false
+.\mvnw.cmd "-Dtest=MockProfileTest" "-Ddebug=true" test
+.\mvnw.cmd clean test</pre><p>暫存目錄無 .git，切回原 repo 後 push 成功；模擬例外 ERROR 為預期測試；PostgreSQL 19 超出 Flyway 已驗證 18、metadata 401、Mockito agent 警告列技術債。改善範例未執行。</p><h2>NET 與弱點</h2><p>Next：防止 false positive。Example：缺 L002 時 allSatisfy 仍可能通過。Try：在測試程式中以空 List、單筆 L001 模擬，不刪資料庫資料；改用指定 ID 與筆數 assertion。理解驗證（待作答）：1. 空 List 的 allSatisfy 是否通過？2. public 缺 currency 但 archive 有，原 SQL 是否可能通過？3. mock 出現 DataSource，應查 auto-config 還是只查 Repository？</p><p>P1 指定資料與 schema、P2 DataSource 根因、checksum 故障注入、MVC mapping、profile 衝突；Mock Bean 隔離已驗證。</p></body></html>
