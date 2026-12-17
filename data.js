@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-11",
-  "completedDays": 54,
+  "updatedAt": "2026-12-17",
+  "completedDays": 57,
   "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
   "scores": [
     {
@@ -217,6 +217,18 @@ window.CLOUD_SA_DATA = {
     },
     {
       "day": 54,
+      "score": 92
+    },
+    {
+      "day": 55,
+      "score": 96
+    },
+    {
+      "day": 56,
+      "score": 92
+    },
+    {
+      "day": 57,
       "score": 92
     }
   ],
@@ -8278,6 +8290,202 @@ window.CLOUD_SA_DATA = {
         "commit": "35ace697dcf2cc49355faf5e27ee94c124ae6d04",
         "command": ".\\mvnw.cmd clean test",
         "executionEvidence": "2026-12-11 指定7/7 10.833s；完整29/29 13.776s；Failures/Errors/Skipped 均0；PostgreSQL 19 真實連線，Flyway validated 2 migrations，public version 2，no migration necessary；mock context 無 DataSource/Flyway Bean。測試在暫存目錄執行，Git 在原 repo 提交，遠端兩檔與提交 diff 一致，未獨立執行 Maven。",
+        "tests": {
+          "total": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 55,
+      "date": "2026-12-14",
+      "topic": "Hands-on 14: Spring Security × Authentication",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day55-2026-12-14.html",
+      "reviewUrl": "docs/cloud-ai-day55-review-2026-12-14.html",
+      "reviewPublishedAt": "2026-12-17",
+      "reviewStatus": "summary_published",
+      "gradedAt": "2026-12-14",
+      "score": 96,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 70,
+        "architecture": 13,
+        "debug": 8,
+        "concept": 5
+      },
+      "corrections": [
+        "Q1：集中驗證與授權、資料範圍及 Maker-Checker。13/15，需明確區分 LOAN_READ、LOAN_CREATE、LOAN_APPROVE。Q2：403 應檢查實際 GrantedAuthorities、matcher 順序及重測；8/10。Q3：C，JWT signature 驗證完整性與可信來源；5/5。NET 4/4。後續：自動化安全測試、隔離 demo 帳號。"
+      ],
+      "weaknesses": [
+        {
+          "topic": "JWT security followups",
+          "priority": "high",
+          "status": "awaiting_evidence"
+        }
+      ],
+      "netReview": {
+        "status": "concept_verified",
+        "score": 100,
+        "answers": [
+          "C",
+          "D",
+          "B",
+          "C"
+        ],
+        "correctAnswers": [
+          "C",
+          "D",
+          "B",
+          "C"
+        ],
+        "practicalStatus": "awaiting_evidence"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "0e99b2d7eeda32184e417535a521a7885b7ebf51",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "29/29 tests, 23.252s; health 200, anonymous 401, viewer 200, guest 403, unknown 404, wrong password 401.",
+        "tests": {
+          "total": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 56,
+      "date": "2026-12-15",
+      "topic": "Hands-on 15: JWT Token Issuance × Authentication",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day56-2026-12-15.html",
+      "reviewUrl": "docs/cloud-ai-day56-review-2026-12-15.html",
+      "reviewPublishedAt": "2026-12-17",
+      "reviewStatus": "summary_published",
+      "gradedAt": "2026-12-15",
+      "score": 92,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 68,
+        "architecture": 10,
+        "debug": 9,
+        "concept": 5
+      },
+      "corrections": [
+        "Q1：角色須來自可信 Authentication；立即停權需 token version、denylist 或 introspection，10/15。Q2：檢查 POST matcher、CSRF 與 Security log，9/10；早期 401 根因未證實。Q3：C，簽章不是加密，5/5。Coding 扣2：未有 JWT 專屬自動測試。NET 5/5。後續：role filtering、stateless、JWT validation。"
+      ],
+      "weaknesses": [
+        {
+          "topic": "JWT security followups",
+          "priority": "high",
+          "status": "awaiting_evidence"
+        }
+      ],
+      "netReview": {
+        "status": "concept_verified",
+        "score": 100,
+        "answers": [
+          "B",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "correctAnswers": [
+          "B",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "practicalStatus": "awaiting_evidence"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "a43e1e3979f9854bfce89fb9f290f94f5d3e647e",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "29/29 tests, 17.162s; anonymous/wrong password 401, viewer/guest token issuance 200, HS256, TTL 900s.",
+        "tests": {
+          "total": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "day": 57,
+      "date": "2026-12-16",
+      "topic": "Hands-on 16: JWT Validation × Stateless Authorization",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day57-2026-12-16.html",
+      "reviewUrl": "docs/cloud-ai-day57-review-2026-12-16.html",
+      "reviewPublishedAt": "2026-12-17",
+      "reviewStatus": "summary_published",
+      "gradedAt": "2026-12-16",
+      "score": 92,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 66,
+        "architecture": 12,
+        "debug": 9,
+        "concept": 5
+      },
+      "corrections": [
+        "Q1：第一條匹配的 Chain 生效；Stateless 不依賴 HTTP Session，但可保存撤銷與稽核狀態，12/15。Q2：檢查 roles、converter prefix、實際 authorities、matcher；9/10。Q3：C，STATELESS 不依賴 Session 保存 SecurityContext，5/5。Coding 66/70：保留最終92分，不補給延後測試分數。NET 5/5。Day58 以真正過期 JWT 自動化驗證，不必等待15分鐘。"
+      ],
+      "weaknesses": [
+        {
+          "topic": "Expired JWT automated test",
+          "priority": "high",
+          "status": "awaiting_evidence"
+        }
+      ],
+      "netReview": {
+        "status": "concept_verified",
+        "score": 100,
+        "answers": [
+          "B",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "correctAnswers": [
+          "B",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "practicalStatus": "awaiting_evidence"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "2d3d644a1be8245f7dd371ec1782435a5bf96d5a",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "29/29 tests, 17.132s; viewer 200, guest 403, anonymous 401, tampered signature 401, Basic direct access 401, health 200. Mock/Postgres startup verified. Expired token deferred by user; malformed 401 not expiration proof.",
         "tests": {
           "total": 29,
           "failures": 0,
