@@ -1,7 +1,7 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-17",
-  "completedDays": 57,
-  "currentTrack": "Cloud × AI / Day 43 Hands-on 已驗收（96/100）；下一個工作日待發布 Day 44",
+  "updatedAt": "2026-12-18",
+  "completedDays": 58,
+  "currentTrack": "Cloud × AI / Day 58 JWT Security Integration Testing 已驗收（94/100）；Day 59 待發布",
   "scores": [
     {
       "day": 1,
@@ -230,6 +230,10 @@ window.CLOUD_SA_DATA = {
     {
       "day": 57,
       "score": 92
+    },
+    {
+      "day": 58,
+      "score": 94
     }
   ],
   "roadmap": [
@@ -256,19 +260,19 @@ window.CLOUD_SA_DATA = {
     "summary": [
       {
         "label": "完成訓練",
-        "value": "Day 1–42"
+        "value": "Day 1–58"
       },
       {
         "label": "目前主題",
-        "value": "Day 42 Hands-on REST API + JUnit 已驗收（84/100）"
+        "value": "Day 58 JWT Security Integration Testing 已驗收（94/100）"
       },
       {
         "label": "已建立基礎",
-        "value": "DR + Migration + Container Platform Selection"
+        "value": "DR / Migration / 容器選型 / Spring Boot REST API / DB Migration / JWT Security"
       },
       {
         "label": "下一階段",
-        "value": "Day 43：MockMvc HTTP 層整合測試、Liveness/Readiness 與 404/port Debug"
+        "value": "Day 59 建議：Security Quality Gate × Architecture Review（待發布）"
       }
     ],
     "domains": [
@@ -8493,6 +8497,287 @@ window.CLOUD_SA_DATA = {
           "skipped": 0
         }
       }
+    },
+    {
+      "day": 58,
+      "date": "2026-12-18",
+      "topic": "Hands-on 17: JWT Security Integration Testing × Automated Security Quality Gates",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day58-2026-12-18.html",
+      "reviewUrl": "docs/cloud-ai-day58-review-2026-12-18.html",
+      "reviewPublishedAt": "2026-12-18",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-18",
+      "score": 94,
+      "initialScore": 85,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 4,
+        "concept": 5
+      },
+      "questions": [
+        "今天使用 Mock Profile，卻仍然使用真正的 JwtEncoder、JwtDecoder 與 Security Filter Chain。請說明為什麼這種設計比直接使用 jwt() 模擬身分更適合驗證 JWT 安全機制，以及它仍然有哪些測試限制？",
+        "假設正常 Viewer JWT 回傳 200，Guest JWT 回傳 403，但 Invalid Issuer JWT 也回傳 200。你會如何定位根因？請說明檢查的程式位置、實際驗證方式及修正後如何重測。",
+        "為什麼測試過期 JWT 時，建議直接簽發一個已過期數分鐘的 Token？"
+      ],
+      "answers": [
+        "使用真實的 JwtEncoder、JwtDecoder 及 Security Filter Chain，可以完整驗證 JWT 簽發、解析、簽章、有效期限、簽發者及角色權限。\n\n直接使用 jwt() 模擬身分，會略過真實 JWT 的解析與簽章驗證，因此無法完整確認 JWT 安全性機制是否正確運作。\n\n目前仍使用 MockMvc 模擬 HTTP Request，以及 InMemory Repository，因此無法驗證真實網路傳輸、TLS、API Gateway、正式部署環境及 PostgreSQL 資料庫的整合行為。",
+        "Viewer JWT 回傳 200，可以確認角色是viewer，且擁有查詢放款資料的權限，JWT也是正確的\nGuest JWT 回傳 403，提供的權限是沒有查詢放款資料\nInvalid Issuer JWT 也回傳 200，使用有效簽發者的 JWT ",
+        "C"
+      ],
+      "corrections": [
+        "15/15：正確區分模擬身分與真實 JWT 安全鏈，並說明 MockMvc / InMemory 測試邊界。補充：直接使用 JwtEncoder 僅測試簽發工具及後續解碼，不代表已完整驗證 AuthController 的簽發 API。",
+        "4/10：Viewer 200 與 Guest 403 判斷正確，各 2 分。假設 Invalid Issuer 200，並不代表簽發者有效；應先確認測試 Token 的 iss 確實錯誤、簽章有效且未過期，再查 JwtConfig 的 JwtDecoder 是否配置 issuer validator，確認實際 Security Filter Chain 使用該 decoder。修正後指定重跑 invalid issuer 測試應回 401，同時確認 viewer 200、guest 403，再跑全套。實際提交的 invalid issuer 測試為 401 且通過；題目是反事實除錯情境。",
+        "5/5：C。不必等待 TTL 到期，簽發明顯已過期的 Token 避免測試耗時及 Clock Skew 邊界；本次 exp 設成 5 分鐘前。",
+        "Coding 70/70：初評 61/70，補交全套 regression +5、精準 signature tamper +2、有效 Basic 帳密驗證 +2，正式成績由 85 升至 94。Day57 延後的過期 Token 已驗證，但保留 Day57 原成績。"
+      ],
+      "questionOptions": {
+        "Q3": [
+          "可以跳過簽章驗證",
+          "可以讓 JWT 永遠有效",
+          "不需等待 TTL，且可避免 Clock Skew 影響測試",
+          "可以省略 JwtDecoder"
+        ]
+      },
+      "weaknesses": [
+        {
+          "topic": "Issuer validation root-cause analysis",
+          "priority": "high",
+          "status": "concept_verified",
+          "practicalStatus": "actual_invalid_issuer_test_passed",
+          "note": "正式 Debug 問答仍扣 6 分，需練習定位 JwtConfig、decoder validator、chain 與回歸驗證。"
+        },
+        {
+          "topic": "End-to-end token issuance API / response token reuse",
+          "priority": "medium",
+          "status": "awaiting_evidence"
+        },
+        {
+          "topic": "Expired JWT automated test (Day 57 follow-up)",
+          "priority": "high",
+          "status": "verified"
+        }
+      ],
+      "netReview": {
+        "status": "concept_verified",
+        "score": 100,
+        "answers": [
+          "B",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "correctAnswers": [
+          "B",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "reviewedAt": "2026-12-18",
+        "questions": [
+          {
+            "q": "Invalid Issuer JWT 回傳 200，確認測試資料正確後，應優先檢查什麼？",
+            "o": [
+              "PostgreSQL 連線",
+              "JwtDecoder 的 Issuer Validator",
+              "Controller 回傳格式",
+              "BCryptPasswordEncoder"
+            ],
+            "a": "B",
+            "e": "檢查 decoder 是否實際驗證 iss。"
+          },
+          {
+            "q": "使用不存在的帳號測試 Basic Auth 回傳 401，能證明 Loan API 完全不接受 Basic Auth 嗎？",
+            "o": [
+              "可以",
+              "可以，只要 HTTP 是 401",
+              "不行，應使用已確認有效的帳密測試",
+              "不行，必須改成 403"
+            ],
+            "a": "C",
+            "e": "無效帳密本身即可導致 401；用同一組有效帳密驗證 token endpoint 200、loan endpoint 401。"
+          },
+          {
+            "q": "為什麼竄改 Signature 時只修改一個字元？",
+            "o": [
+              "提高 JWT 簽發速度",
+              "延長 Token 有效期限",
+              "避免驗證 Issuer",
+              "保留原本結構，精準驗證簽章完整性"
+            ],
+            "a": "D",
+            "e": "保存 JWT 結構和簽章長度，以便隔離簽章驗證失敗。"
+          },
+          {
+            "q": "沒有啟用 mock 或 postgres Profile，導致 LoanRepository Bean 不存在，應如何處理？",
+            "o": [
+              "確認 Active Profile 並重新執行測試",
+              "刪除所有 @Profile",
+              "關閉 Spring Security",
+              "將所有測試改成 Skip"
+            ],
+            "a": "A",
+            "e": "選擇對應的 Repository Bean，而不是破壞隔離或略過測試。"
+          },
+          {
+            "q": "直接使用 JwtEncoder 簽發測試 Token，是否已完整驗證 AuthController 的簽發 API？",
+            "o": [
+              "是",
+              "否，仍需測試實際 Token 簽發端點",
+              "是，只要有三段格式",
+              "是，只要 Viewer 回 200"
+            ],
+            "a": "B",
+            "e": "應驗證實際 POST 回應的 token、claim 與後續使用。"
+          }
+        ],
+        "practicalStatus": "targeted_tests_verified"
+      },
+      "mobileReview": {
+        "date": "2026-12-17",
+        "preview": {
+          "score": 95,
+          "answers": [
+            "B",
+            "C",
+            "B",
+            "C",
+            "D"
+          ],
+          "writtenAnswer": "1.模擬不等同於真正測試\n2.測試是否包含正反兩種都如預期\n3.JWT只是驗證token，實際上還需要驗證角色和權限\n4.確認token是否正真有效，且要確認權限和角色也是否正確",
+          "multipleChoice": "5/5",
+          "writtenScore": 45,
+          "writtenMax": 50
+        },
+        "netRound1": {
+          "score": 75,
+          "answers": [
+            "B",
+            "B",
+            "D",
+            "B"
+          ],
+          "correctAnswers": [
+            "B",
+            "C",
+            "D",
+            "B"
+          ]
+        },
+        "netRound2": {
+          "score": 100,
+          "answers": [
+            "B",
+            "C",
+            "C"
+          ],
+          "correctAnswers": [
+            "B",
+            "C",
+            "C"
+          ]
+        },
+        "average": 90,
+        "note": "手機預習、NET 各輪獨立，不計入正式成績；未核實的手機原題不補寫。"
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "e9925fbd121e79d9c7ff328c152b35090ba304ae",
+        "initialCommit": "42ebbf2fc0162f20d664b4c1cea3226dd5373be4",
+        "command": ".\\mvnw.cmd clean test",
+        "executionEvidence": "初次指定 JwtSecurityTest 11/11，10.030s，2026-12-18 17:32:38（台北）；後續全套測試 40/40、Failures 0、Errors 0、Skipped 0，BUILD SUCCESS，23.495s，17:57:05；其中 JWT 11/11，1.138s。mock profile 真實 security chain + encoder/decoder + InMemory；postgres profile 真實 PostgreSQL 19 連線，Flyway 驗證 2 個 migrations，public version 2。已核對遠端最終 commit 與提交原始碼；全套 log 早於最終 commit，未獨立執行 Maven，不宣稱已在最終 SHA 重跑。",
+        "tests": {
+          "total": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "jwtTests": {
+          "total": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "checklist": {
+          "completed": 8,
+          "total": 8
+        },
+        "testCases": [
+          [
+            "createsThreePartJwt",
+            "JwtEncoder 簽發後為三段式格式",
+            "3 段"
+          ],
+          [
+            "healthAllowsAnonymousAccess",
+            "匿名 Health",
+            "200"
+          ],
+          [
+            "loanRejectsMissingToken",
+            "無 Token",
+            "401"
+          ],
+          [
+            "loanRejectsMalformedToken",
+            "格式錯誤 Token",
+            "401"
+          ],
+          [
+            "loanRejectsTamperedSignature",
+            "僅改動 Signature 首字元",
+            "401"
+          ],
+          [
+            "loanRejectsExpiredToken",
+            "有效簽章、已過期 5 分鐘",
+            "401"
+          ],
+          [
+            "loanRejectsInvalidIssuer",
+            "有效簽章但錯誤 issuer",
+            "401"
+          ],
+          [
+            "loanRejectsGuestToken",
+            "Guest 無放款讀取權限",
+            "403"
+          ],
+          [
+            "viewerCanReadLoan",
+            "Viewer 查詢 L001",
+            "200"
+          ],
+          [
+            "viewerCannotReadUnknownLoan",
+            "Viewer 查詢不存在的放款",
+            "404"
+          ],
+          [
+            "loanRejectsBasicAuth",
+            "有效 Viewer Basic 帳密：POST token endpoint 200；GET loan endpoint 401",
+            "200 / 401"
+          ]
+        ]
+      },
+      "mastered": [
+        "真實 JWT 驗證與 MockMvc 的責任邊界",
+        "Authentication 401 / Authorization 403 / 資料不存在 404",
+        "簽章完整性、Issuer、過期時間",
+        "有效 Basic 帳密跨 Filter Chain 隔離",
+        "Mock/Postgres profile 回歸驗證"
+      ],
+      "nextFocus": "Day 59 建議：Security Quality Gate × Architecture Review（待正式課程發布）"
     }
   ],
   "cloudComparison": {
