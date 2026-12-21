@@ -1,6 +1,6 @@
 window.CLOUD_SA_DATA = {
-  "updatedAt": "2026-12-18",
-  "completedDays": 58,
+  "updatedAt": "2026-12-21",
+  "completedDays": 59,
   "currentTrack": "Cloud × AI / Day 58 JWT Security Integration Testing 已驗收（94/100）；Day 59 待發布",
   "scores": [
     {
@@ -234,6 +234,10 @@ window.CLOUD_SA_DATA = {
     {
       "day": 58,
       "score": 94
+    },
+    {
+      "day": 59,
+      "score": 96
     }
   ],
   "roadmap": [
@@ -8778,6 +8782,173 @@ window.CLOUD_SA_DATA = {
         "Mock/Postgres profile 回歸驗證"
       ],
       "nextFocus": "Day 59 建議：Security Quality Gate × Architecture Review（待正式課程發布）"
+    },
+    {
+      "day": 59,
+      "date": "2026-12-21",
+      "topic": "Security Quality Gate × Architecture Review",
+      "status": "completed",
+      "handsOnStatus": "passed_with_followups",
+      "archive": "docs/cloud-ai-day59-review-2026-12-21.html",
+      "reviewUrl": "docs/cloud-ai-day59-review-2026-12-21.html",
+      "reviewPublishedAt": "2026-12-21",
+      "reviewStatus": "published",
+      "gradedAt": "2026-12-21",
+      "score": 96,
+      "initialScore": 91,
+      "assessmentWeights": {
+        "coding": 70,
+        "architecture": 15,
+        "debug": 10,
+        "concept": 5
+      },
+      "assessment": {
+        "coding": 70,
+        "architecture": 13,
+        "debug": 8,
+        "concept": 5
+      },
+      "questions": [
+        "為什麼直接使用 JwtEncoder 建立 Token 的測試全部通過，仍不能證明使用者可以正常登入並取得可用的 JWT？新增 T11 後，又有哪些範圍仍未被驗證？",
+        "假設 JWT 測試全部通過，但完整回歸測試因 PostgreSQL 連線失敗而中止，你會如何判斷問題、排查，以及決定是否允許部署？",
+        "Security Quality Gate 的 JWT 測試失敗，但其他 API 測試全部通過，應該如何處理？"
+      ],
+      "answers": [
+        "目前大部分 JWT 測試透過 createToken() 直接簽發 Token。這可以有效驗證 Decoder，但不完全等同於使用者實際登入後取得 Token 的流程。\n新增 T11 後，又有哪些範圍仍未被驗證？Token API無效密碼登入，JWT 缺少 roles Claim",
+        "1.先確認完整回歸測試\n2.查看是否PostgreSQL環境變數是否正確\n3.如果正確就會判斷在Quality Gate為甚麼錯誤\n4.確認錯誤全，阻擋部屬，並修正後再重新驗收",
+        "C"
+      ],
+      "questionOptions": {
+        "Q3": [
+          "其他 API 正常即可部署",
+          "停用 JWT 後部署",
+          "阻擋、修正並重測",
+          "Git commit 即代表通過"
+        ]
+      },
+      "corrections": [
+        "13/15：T11 驗證登入及 token reuse；T12 已補無效密碼。仍缺 roles claim、真實網路/TLS、Gateway、Postgres 端到端驗證。",
+        "8/10：阻擋部署正確；補充檢查服務、port、profile、Surefire 報告、隔離測試後完整重跑。",
+        "5/5：C，安全測試失敗必須阻擋。",
+        "70/70：環境缺失、JWT 刻意失敗、恢復成功均有 log。"
+      ],
+      "netReview": {
+        "status": "concept_verified",
+        "score": 100,
+        "answers": [
+          "C",
+          "D",
+          "B",
+          "C",
+          "D"
+        ],
+        "correctAnswers": [
+          "C",
+          "D",
+          "B",
+          "C",
+          "D"
+        ],
+        "reviewedAt": "2026-12-21",
+        "questions": [
+          {
+            "q": "T11 已使用真實 JwtEncoder、JwtDecoder 與 MockMvc，仍然無法證明哪一項？",
+            "o": [
+              "JWT 能正常簽發",
+              "Token API 可以回傳 Access Token",
+              "正式環境的 HTTPS 與 TLS 正常",
+              "Viewer 能使用 JWT 查詢測試放款"
+            ],
+            "a": "C",
+            "e": "MockMvc 不驗證真實網路及 TLS。"
+          },
+          {
+            "q": "JWT 簽章及有效期限皆正確，但缺少 roles Claim，且沒有其他授權來源。在目前角色授權設計下，預期結果為何？",
+            "o": [
+              "200",
+              "401",
+              "404",
+              "403"
+            ],
+            "a": "D",
+            "e": "已認證但缺少權限，403。"
+          },
+          {
+            "q": "完整回歸測試出現 Connection refused，應優先檢查什麼？",
+            "o": [
+              "JwtEncoder",
+              "PostgreSQL Service 與 Port",
+              "Token JSON 欄位名稱",
+              "Controller 的 HTTP Status"
+            ],
+            "a": "B",
+            "e": "先確認服務與連線埠。"
+          },
+          {
+            "q": "Maven BUILD SUCCESS，但必要安全測試全部被 Skip，Quality Gate 應如何處理？",
+            "o": [
+              "正常放行",
+              "只檢查 Git Commit",
+              "阻擋並確認必要測試確實執行",
+              "刪除測試報告"
+            ],
+            "a": "C",
+            "e": "成功退出不代表必要測試已執行。"
+          },
+          {
+            "q": "未來移轉至 Linux GitHub Actions Runner，應如何處理目前的 Windows DPAPI 設定？",
+            "o": [
+              "直接提交 local-env.json",
+              "將密碼寫入 Dockerfile",
+              "關閉所有環境變數檢查",
+              "使用 CI Secrets 或其他安全的 Secret Injection 機制"
+            ],
+            "a": "D",
+            "e": "使用平台安全注入，不移植 DPAPI 密文。"
+          }
+        ]
+      },
+      "practical": {
+        "repository": "Edan-Yeh/banking-ai-platform",
+        "commit": "f427c814ce27db6d07bebd3f92a2baf179119c39",
+        "command": ".\\scripts\\run-local-tests.ps1",
+        "executionEvidence": "使用者 log：環境缺失 exit 1；T12 刻意 expected 200 actual 401，13 tests/1 failure，阻擋 regression，exit 1；恢復後 runner 39 秒，42/42，exit 0；獨立 gate 13/13、42/42，exit 0，16:09:39。未獨立執行 Maven，未取得恢復後 git status。",
+        "tests": {
+          "total": 42,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "jwtTests": {
+          "total": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "checklist": {
+          "completed": 8,
+          "total": 8
+        }
+      },
+      "weaknesses": [
+        {
+          "topic": "Regression failure branch / skipped tests enforcement",
+          "priority": "high",
+          "status": "awaiting_evidence"
+        },
+        {
+          "topic": "Real network TLS and Postgres authenticated E2E",
+          "priority": "medium",
+          "status": "awaiting_evidence"
+        }
+      ],
+      "mastered": [
+        "Modular local runner",
+        "Fail closed environment and JWT gates",
+        "Recovery validation",
+        "Token endpoint positive and negative tests"
+      ],
+      "nextFocus": "Day 60 Docker Containerization（待正式發布）"
     }
   ],
   "cloudComparison": {
